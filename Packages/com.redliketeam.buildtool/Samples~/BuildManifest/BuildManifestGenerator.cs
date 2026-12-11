@@ -199,8 +199,8 @@ namespace BuildTool.Editor.Processors
             };
             body.Add(togglesHeader);
 
-            var gitToggle = CreateToggle("Include Git Information", KeyIncludeGit, _includeGit,
-                "Adds branch name and commit hash via git CLI");
+            var gitToggle = CreateToggle("Include VCS Information", KeyIncludeGit, _includeGit,
+                "Adds branch name and commit hash from repository");
             var profileToggle = CreateToggle("Include Profile Details", KeyIncludeProfile, _includeProfile,
                 "Adds profile name and target platform");
             var envToggle = CreateToggle("Include Environment Info", KeyIncludeEnv, _includeEnv,

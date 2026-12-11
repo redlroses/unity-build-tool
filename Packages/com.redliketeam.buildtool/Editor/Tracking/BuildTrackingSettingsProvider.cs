@@ -40,7 +40,7 @@ namespace BuildTool.Tracking.Editor
                 },
                 keywords = new HashSet<string>(new[]
                 {
-                    "Tracking", "Git", "Branch", "Override", "Refspec", "Optimization", "Commit", "Build",
+                    "Tracking", "VCS", "Branch", "Override", "Refspec", "Optimization", "Commit", "Build",
                     "Repository", "Remote", "URL"
                 })
             };
@@ -79,7 +79,7 @@ namespace BuildTool.Tracking.Editor
             configCard.AddToClassList("tracking-section-card");
             scrollView.Add(configCard);
 
-            var configTitle = new Label("Git Tracking Configuration");
+            var configTitle = new Label("Tracking Configuration");
             configTitle.AddToClassList("tracking-section-title");
             configCard.Add(configTitle);
 
@@ -97,7 +97,7 @@ namespace BuildTool.Tracking.Editor
             var branchProp = serializedSettings.FindProperty(nameof(settings.ProjectBranchOverride));
             var branchField = new PropertyField(branchProp, "Project Branch Override")
             {
-                tooltip = "Override tracking branch name (defaults to current project Git branch)."
+                tooltip = "Override tracking branch name (defaults to current project repository branch)."
             };
             branchField.RegisterValueChangeCallback(_ =>
             {
@@ -107,9 +107,9 @@ namespace BuildTool.Tracking.Editor
             fieldsContainer.Add(branchField);
 
             var repoUrlProp = serializedSettings.FindProperty(nameof(settings.GitRepositoryUrlOverride));
-            var repoUrlField = new PropertyField(repoUrlProp, "Git Repository URL Override")
+            var repoUrlField = new PropertyField(repoUrlProp, "Repository URL Override")
             {
-                tooltip = "Override remote Git repository URL for tracking commits (defaults to current project Git remote repository)."
+                tooltip = "Override remote repository URL for tracking commits (defaults to current project remote repository)."
             };
             repoUrlField.RegisterValueChangeCallback(evt =>
             {
@@ -123,9 +123,9 @@ namespace BuildTool.Tracking.Editor
             fieldsContainer.Add(repoUrlField);
 
             var pathProp = serializedSettings.FindProperty(nameof(settings.RelativeProjectGitPathOverride));
-            var pathField = new PropertyField(pathProp, "Relative Git Path Override")
+            var pathField = new PropertyField(pathProp, "Relative Repository Path Override")
             {
-                tooltip = "Relative path to Git repository root if Unity project is located in a subfolder."
+                tooltip = "Relative path to repository root if Unity project is located in a subfolder."
             };
             pathField.RegisterValueChangeCallback(_ => settings.Save());
             fieldsContainer.Add(pathField);
@@ -149,7 +149,7 @@ namespace BuildTool.Tracking.Editor
             var loggingProp = serializedSettings.FindProperty(nameof(settings.IsLogging));
             var loggingField = new PropertyField(loggingProp, "Enable Logging")
             {
-                tooltip = "Log detailed tracking and Git operations to Unity Console."
+                tooltip = "Log detailed tracking and repository operations to Unity Console."
             };
             loggingField.RegisterValueChangeCallback(_ => settings.Save());
             fieldsContainer.Add(loggingField);
@@ -188,7 +188,7 @@ namespace BuildTool.Tracking.Editor
         {
             container.Clear();
 
-            var title = new Label("Git Optimization");
+            var title = new Label("Repository Optimization");
             title.AddToClassList("tracking-section-title");
             container.Add(title);
 
@@ -199,7 +199,7 @@ namespace BuildTool.Tracking.Editor
             var desc = new Label(
                 "Automated build tracking saves commits with build metadata and indices on the tracking branch. "
                 + "Excluding this branch from local synchronization prevents local repository bloat and speeds up "
-                + "'git fetch' and 'git pull' commands.");
+                + "fetch and pull commands.");
             desc.AddToClassList("tracking-hint-text");
             container.Add(desc);
 
@@ -222,8 +222,8 @@ namespace BuildTool.Tracking.Editor
                 if (state.IsOperating)
                 {
                     statusBanner.AddToClassList("tracking-status-pending");
-                    statusBanner.text = $"Applying Git configuration for '{branchName}', please wait...";
-                    actionBtn.text = "Processing Git Configuration...";
+                    statusBanner.text = $"Applying repository configuration for '{branchName}', please wait...";
+                    actionBtn.text = "Processing Configuration...";
                     actionBtn.SetEnabled(false);
                 }
                 else if (!string.IsNullOrWhiteSpace(settings.GitRepositoryUrlOverride))
@@ -232,7 +232,7 @@ namespace BuildTool.Tracking.Editor
                     statusBanner.text =
                         $"External Repository Configured: Tracking commits are pushed to external repository:\n"
                         + $"{settings.GitRepositoryUrlOverride.Trim()}\n"
-                        + "Local project Git fetch filtering is not needed.";
+                        + "Local project fetch filtering is not needed.";
                     actionBtn.text = "External Repository Configured";
                     actionBtn.SetEnabled(false);
                 }
@@ -241,15 +241,15 @@ namespace BuildTool.Tracking.Editor
                     statusBanner.AddToClassList("tracking-status-pending");
                     if (!string.IsNullOrEmpty(state.CheckErrorMessage))
                     {
-                        statusBanner.text = $"Git Check Failed: {state.CheckErrorMessage}\n"
-                            + "Verify Git is installed and available in PATH or project directory.";
-                        actionBtn.text = "Retry Git Status Check";
+                        statusBanner.text = $"Repository Check Failed: {state.CheckErrorMessage}\n"
+                            + "Verify VCS CLI is installed and available in PATH or project directory.";
+                        actionBtn.text = "Retry Status Check";
                         actionBtn.SetEnabled(true);
                     }
                     else
                     {
-                        statusBanner.text = $"Checking Git fetch status for branch '{branchName}'...";
-                        actionBtn.text = "Checking Git Status...";
+                        statusBanner.text = $"Checking fetch status for branch '{branchName}'...";
+                        actionBtn.text = "Checking Status...";
                         actionBtn.SetEnabled(false);
                     }
                 }
@@ -257,7 +257,7 @@ namespace BuildTool.Tracking.Editor
                 {
                     statusBanner.AddToClassList("tracking-status-active");
                     statusBanner.text =
-                        $"Active: Branch '{branchName}' is EXCLUDED from local Git fetch "
+                        $"Active: Branch '{branchName}' is EXCLUDED from local fetch "
                         + $"(^refs/heads/{branchName}).\n"
                         + "Tracking commits and history will not be downloaded to this machine during fetch or pull.";
                     actionBtn.text = "Stop Ignoring Branch (Download on Fetch)";
@@ -267,7 +267,7 @@ namespace BuildTool.Tracking.Editor
                 {
                     statusBanner.AddToClassList("tracking-status-inactive");
                     statusBanner.text =
-                        $"Inactive: Branch '{branchName}' is NOT ignored in local Git.\n"
+                        $"Inactive: Branch '{branchName}' is NOT ignored in local repository.\n"
                         + "Tracking commits will be downloaded normally. It is strongly recommended to "
                         + "enable optimization to save bandwidth and keep history clean.";
                     actionBtn.text = "Ignore Branch in Local Fetch (Recommended)";
@@ -362,7 +362,7 @@ namespace BuildTool.Tracking.Editor
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[BuildTrackingSettingsProvider] Failed to ignore branch in local Git: {ex.Message}");
+                Debug.LogError($"[BuildTrackingSettingsProvider] Failed to ignore branch in local repository: {ex.Message}");
                 state.HasCheckedRefspec = false;
                 state.CheckErrorMessage = ex.Message;
             }
@@ -394,7 +394,7 @@ namespace BuildTool.Tracking.Editor
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[BuildTrackingSettingsProvider] Failed to unignore branch in local Git: {ex.Message}");
+                Debug.LogError($"[BuildTrackingSettingsProvider] Failed to unignore branch in local repository: {ex.Message}");
                 state.HasCheckedRefspec = false;
                 state.CheckErrorMessage = ex.Message;
             }

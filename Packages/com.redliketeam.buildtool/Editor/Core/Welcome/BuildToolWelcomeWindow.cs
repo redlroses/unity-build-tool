@@ -16,7 +16,7 @@ namespace BuildTool.Editor
     {
         public const string WindowTitle = "Welcome to Build Tool";
         public static string UssPath => PackagePathHelper.GetAssetPath("Editor/Core/Welcome/BuildToolWelcomeWindow.uss");
-        public const string DefaultVersion = "1.0.5";
+        public const string DefaultVersion = "1.0.6";
         public const string ShowOnUpdatePrefKey = "build_tool_welcome_show_on_update";
         public const string ShowOnStartPrefKey = "build_tool_welcome_show_on_startup";
         public const string LastVersionPrefKey = "build_tool_welcome_last_version";
@@ -35,8 +35,6 @@ namespace BuildTool.Editor
         private const string LicenseNotice = "Copyright (c) 2026 RedLikeTeam";
         private const string GitRepoUrl = "https://github.com/redlroses/unity-build-tool";
         private const string GitIssuesUrl = "https://github.com/redlroses/unity-build-tool/issues";
-        private const string GitPackageUrl =
-            "https://github.com/redlroses/unity-build-tool.git?path=Packages/com.redliketeam.buildtool#v1.0.5";
 
         internal enum WelcomeTab
         {
@@ -371,7 +369,7 @@ namespace BuildTool.Editor
                 container,
                 2,
                 "Setup Modular Extensions",
-                "Enable optional modules without editing code: Git build index tracking, notification webhooks, "
+                "Enable optional modules without editing code: VCS build index tracking, notification webhooks, "
                 + "and native Unity CLI commands.",
                 "Open Setup Wizard",
                 BuildToolWizardWindow.ShowWindow
@@ -404,7 +402,7 @@ namespace BuildTool.Editor
             box.Add(profileBadge);
 
             bool isTracking = BuildTool.IsTrackingEnabled;
-            var trackingBadge = new Label(isTracking ? "● Git Tracking Active" : "○ Git Tracking Standby");
+            var trackingBadge = new Label(isTracking ? "● Version Tracking Active" : "○ Version Tracking Standby");
             trackingBadge.AddToClassList("welcome-badge");
             trackingBadge.AddToClassList(isTracking ? "welcome-badge-success" : "welcome-badge-neutral");
             box.Add(trackingBadge);
@@ -592,7 +590,7 @@ namespace BuildTool.Editor
                 container,
                 "Build Manifest Generator Extension",
                 GetSampleBadgeText(BuildManifestSamplePath, "Samples~/BuildManifest"),
-                "Generates a comprehensive build-manifest.json containing git hash, branch, build index, "
+                "Generates a comprehensive build-manifest.json containing commit hash, branch, build index, "
                 + "platform, and timestamp upon each successful profile build. Features full UI Toolkit "
                 + "extension panel and CLI --ext support.",
                 BuildManifestSamplePath,
@@ -947,7 +945,7 @@ namespace BuildTool.Editor
 
             try
             {
-                AssetDatabase.ImportPackage(packagePath, false);
+                AssetDatabase.ImportPackage(packagePath, true);
             }
             catch (Exception ex)
             {
@@ -1140,7 +1138,7 @@ namespace BuildTool.Editor
             if (results.Count == 0)
             {
                 results.Add("Multi-platform sequential build execution with dedicated Build Window UI.");
-                results.Add("Modular Git Build Tracking toggleable via Setup Wizard.");
+                results.Add("Modular Version Tracking toggleable via Setup Wizard.");
                 results.Add("Experimental CLI support for classic batchmode and native Unity CLI commands.");
                 results.Add("Multi-channel notification engine (Discord, Slack, Webhook, Desktop, Telegram).");
                 results.Add("Customizable output path templating via dynamic tokens.");
@@ -1188,18 +1186,6 @@ namespace BuildTool.Editor
                 "Submit bug reports, feature requests, or ask technical questions on GitHub Issues.",
                 "Open Issues",
                 () => Application.OpenURL(GitIssuesUrl)
-            );
-
-            AddResourceCard(
-                container,
-                "Copy UPM Git URL",
-                "Copy package Git URL to clipboard to install or share in manifest.json with other team members.",
-                "Copy URL",
-                () =>
-                {
-                    GUIUtility.systemCopyBuffer = GitPackageUrl;
-                    EditorUtility.DisplayDialog("Build Tool", "Package Git URL copied to clipboard!", "OK");
-                }
             );
         }
 

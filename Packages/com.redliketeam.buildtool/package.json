@@ -1,9 +1,9 @@
 {
   "name": "com.redliketeam.buildtool",
   "displayName": "Build Tool",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "unity": "6000.0",
-  "description": "An automation tool that allows you to configure and run sequential builds for different platforms through a dedicated editor window. It has a modular structure and supports custom extensions for automating pre- and post-build tasks. The tool also tracks a shared build index via Git, helping you keep track of build versions and status.",
+  "description": "An automation tool that allows you to configure and run sequential builds for different platforms through a dedicated editor window. It has a modular structure and supports custom extensions for automating pre- and post-build tasks. The tool also tracks a shared build index via version control, helping you keep track of build versions and status.",
   "keywords": [
     "build",
     "automation",

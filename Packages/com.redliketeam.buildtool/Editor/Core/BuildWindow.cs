@@ -872,11 +872,11 @@ namespace BuildTool.Editor
                 "when all profiles finish.";
 
             public const string ToggleRegister = "Register version";
-            public const string SubRegister = "Push build index to Git tracker (off = local 'not for sharing' build)";
+            public const string SubRegister = "Push build index to VCS tracker (off = local 'not for sharing' build)";
             public const string HelpRegister =
-                "Registers the build in the Git tracking repository and increments the build index.\n" +
+                "Registers the build in the VCS tracking repository and increments the build index.\n" +
                 "• Enabled: pushes tracking commit, embeds official BuildInfo.asset for public sharing.\n" +
-                "• Disabled: marks as local build ('NOT FOR SHARING'), skips Git pushes and index increment.";
+                "• Disabled: marks as local build ('NOT FOR SHARING'), skips remote pushes and index increment.";
         }
     }
 }

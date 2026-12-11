@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 <!-- Headers should be listed in this order: Added, Changed, Deprecated, Removed, Fixed, Security -->
 
+## [1.0.6] - 2026-12-11
+### Added
+- Added `Third-Party Notices.txt` with MIT license details for Unity Asset Store compliance.
+
+### Changed
+- Replaced programmatic `com.unity.pipeline` installation in `BuildToolWizardWindow` with manual Unity Package Manager actions (`Open Package Manager` and `Copy Package Name`).
+- Switched sample `.unitypackage` import in `BuildToolWelcomeWindow` to interactive mode.
+- Renamed the readiness status badge in `BuildToolWelcomeWindow` to `Version Tracking`.
+
 ## [1.0.5] - 2026-11-26
 ### Changed
 - Updated minimum supported Unity version to Unity 6 LTS (`6000.0.36f1`) in `package.json` and documentation.

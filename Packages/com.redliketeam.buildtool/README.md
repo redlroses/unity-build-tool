@@ -34,14 +34,14 @@ An automation and pipeline orchestration tool for Unity that configures, execute
 2. Click **+** → **Add package from git URL...**
 3. Paste:
    ```text
-   https://github.com/redlroses/unity-build-tool.git?path=Packages/com.redliketeam.buildtool#v1.0.5
+   https://github.com/redlroses/unity-build-tool.git?path=Packages/com.redliketeam.buildtool#v1.0.6
    ```
 
 Alternatively, add it directly to your `Packages/manifest.json`:
 ```json
 {
   "dependencies": {
-    "com.redliketeam.buildtool": "https://github.com/redlroses/unity-build-tool.git?path=Packages/com.redliketeam.buildtool#v1.0.5"
+    "com.redliketeam.buildtool": "https://github.com/redlroses/unity-build-tool.git?path=Packages/com.redliketeam.buildtool#v1.0.6"
   }
 }
 ```
@@ -74,7 +74,7 @@ Open the window from the top menu: **Tools → Build Tool → Show Build Window*
 
 Open **Tools → Build Tool → Setup Wizard** to configure optional modules without editing code or assembly definitions:
 - **Build Notifications**: Master toggle and notification channel status.
-- **Experimental CLI**: Enable `com.unity.pipeline` native commands (`BUILDTOOL_CLI_EXPERIMENTAL`). Installs `com.unity.pipeline` via UPM if missing.
+- **Experimental CLI**: Enable `com.unity.pipeline` native commands (`BUILDTOOL_CLI_EXPERIMENTAL`). Requires `com.unity.pipeline` installed via Unity Package Manager.
 - **Git Build Tracking**: Enable version indexing and repository tracking (`BUILDTOOL_TRACKING`).
 - **Build Profiles & Output Paths**: Overview of configured profiles and quick link to Project Settings.
 
@@ -144,7 +144,7 @@ Prints all registered pipeline extensions, execution priority orders, and config
 
 ### Native Unity CLI (`[CliCommand]`)
 
-Guarded behind `BUILDTOOL_CLI_EXPERIMENTAL` define constraint (requires `com.unity.pipeline`, installable via Setup Wizard).
+Guarded behind `BUILDTOOL_CLI_EXPERIMENTAL` define constraint (requires `com.unity.pipeline` installed via Unity Package Manager).
 
 #### 1. Execute Sequential Builds (`build:run`)
 ```bash
@@ -467,4 +467,4 @@ public class BuildInfoWatermark : MonoBehaviour
 ## License
 
 When acquired through the Unity Asset Store, this package is subject to the [Unity Asset Store End User License Agreement (EULA)](https://unity.com/legal/as-terms).  
-The open-source repository on GitHub is licensed under the MIT License.
+The open-source repository on GitHub is licensed under the MIT License; see `Third-Party Notices.txt` in this package for details.

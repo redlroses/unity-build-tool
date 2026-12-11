@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using BuildTool.Editor.Notifications;
 using UnityEditor;
@@ -21,8 +20,6 @@ namespace BuildTool.Editor
         private int _spinnerFrame;
         private double _lastSpinnerUpdate;
         private Image _spinnerIcon;
-        private bool _isInstallingPackage;
-        private EditorApplication.CallbackFunction _activeProgressAction;
 
         [MenuItem("Tools/Build Tool/Setup Wizard", priority = 2)]
         public static void ShowWindow()
@@ -54,12 +51,6 @@ namespace BuildTool.Editor
 
         private void OnDisable()
         {
-            if (_activeProgressAction != null)
-            {
-                EditorApplication.update -= _activeProgressAction;
-                _activeProgressAction = null;
-            }
-
             EditorApplication.update -= OnEditorUpdate;
             CompilationPipeline.compilationStarted -= OnCompilationStarted;
             CompilationPipeline.compilationFinished -= OnCompilationFinished;
@@ -104,7 +95,7 @@ namespace BuildTool.Editor
                 }
             }
 
-            bool isBusy = isCompiling || _isApplyingChanges || _isInstallingPackage;
+            bool isBusy = isCompiling || _isApplyingChanges;
             if (isBusy && _spinnerIcon != null)
             {
                 if (EditorApplication.timeSinceStartup - _lastSpinnerUpdate > 0.08)
@@ -145,7 +136,7 @@ namespace BuildTool.Editor
             scroll.Add(header);
 
             bool isCompiling = EditorApplication.isCompiling;
-            bool isBusy = isCompiling || _isApplyingChanges || _isInstallingPackage;
+            bool isBusy = isCompiling || _isApplyingChanges;
 
             if (isBusy)
             {
@@ -176,23 +167,10 @@ namespace BuildTool.Editor
             var col = new VisualElement();
             col.AddToClassList("wizard-banner-col");
 
-            string titleText;
-            string descText;
-
-            if (_isInstallingPackage)
-            {
-                titleText = "Installing Package via UPM...";
-                descText =
-                    "Package installation in progress. Script compilation and domain reload " +
-                    "will follow shortly. Please wait.";
-            }
-            else
-            {
-                titleText = "Script Compilation in Progress...";
-                descText =
-                    "Scripting Define Symbols updated. Unity is recompiling C# assemblies and "
-                    + "reloading the script domain. Please wait for completion.";
-            }
+            const string titleText = "Script Compilation in Progress...";
+            const string descText =
+                "Scripting Define Symbols updated. Unity is recompiling C# assemblies and "
+                + "reloading the script domain. Please wait for completion.";
 
             var titleLabel = new Label(titleText);
             titleLabel.AddToClassList("wizard-banner-title");
@@ -315,7 +293,7 @@ namespace BuildTool.Editor
 
             var desc = new Label(
                 "Enables terminal, PowerShell, and CI/CD pipelines to trigger builds headlessly via "
-                + "'unity command build:run'. Requires the experimental com.unity.pipeline package.");
+                + "'unity command build:run'. Requires the experimental com.unity.pipeline package installed via Unity Package Manager.");
             desc.AddToClassList("wizard-card-desc");
             card.Add(desc);
 
@@ -348,27 +326,44 @@ namespace BuildTool.Editor
 
             if (!isPackageInstalled)
             {
-                bool isThisBusy = _busyModuleKey == "install_cli";
-                var installBtn = new Button(() =>
+                var openPmBtn = new Button(() =>
                 {
                     if (isBusy) return;
-                    _isInstallingPackage = true;
-                    _busyModuleKey = "install_cli";
-                    _applyStartTime = EditorApplication.timeSinceStartup;
-                    BuildUI();
-                    InstallPipelinePackage();
+                    UnityEditor.PackageManager.UI.Window.Open("com.unity.pipeline");
                 })
                 {
-                    text = isThisBusy ? "Installing..." : "Install com.unity.pipeline"
+                    text = "Open Package Manager"
                 };
-                installBtn.AddToClassList("wizard-btn");
-                installBtn.AddToClassList("wizard-btn-on");
-                installBtn.SetEnabled(!isBusy);
+                openPmBtn.AddToClassList("wizard-btn");
+                openPmBtn.AddToClassList("wizard-btn-on");
+                openPmBtn.SetEnabled(!isBusy);
                 if (isBusy)
                 {
-                    installBtn.tooltip = "Package installation or compilation in progress. Please wait.";
+                    openPmBtn.tooltip = "Compilation in progress. Please wait.";
                 }
-                btnGroup.Add(installBtn);
+                btnGroup.Add(openPmBtn);
+
+                var copyBtn = new Button(() =>
+                {
+                    if (isBusy) return;
+                    GUIUtility.systemCopyBuffer = "com.unity.pipeline";
+                    EditorUtility.DisplayDialog(
+                        "Build Tool",
+                        "Copied 'com.unity.pipeline' to clipboard.\n\n" +
+                        "Open Window -> Package Manager, click '+' -> 'Install package by name...', and paste 'com.unity.pipeline'.",
+                        "OK");
+                })
+                {
+                    text = "Copy Package Name"
+                };
+                copyBtn.AddToClassList("wizard-btn");
+                copyBtn.AddToClassList("wizard-btn-secondary");
+                copyBtn.SetEnabled(!isBusy);
+                if (isBusy)
+                {
+                    copyBtn.tooltip = "Compilation in progress. Please wait.";
+                }
+                btnGroup.Add(copyBtn);
             }
             else
             {
@@ -410,55 +405,20 @@ namespace BuildTool.Editor
 
         private static bool HasUnityPipelinePackage()
         {
-            var manifestPath = "Packages/manifest.json";
-            if (File.Exists(manifestPath))
+            try
             {
-                var content = File.ReadAllText(manifestPath);
-                if (content.Contains("com.unity.pipeline"))
-            {
-                return true;
+                if (UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()
+                    .Any(p => string.Equals(p.name, "com.unity.pipeline", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return true;
+                }
             }
+            catch
+            {
             }
 
             return Type.GetType("Unity.Pipeline.CommandAttribute, Unity.Pipeline") != null
                 || AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == "Unity.Pipeline");
-        }
-
-        private void InstallPipelinePackage()
-        {
-            Debug.Log("[BuildTool] Requesting installation of package 'com.unity.pipeline' via UPM...");
-            var request = UnityEditor.PackageManager.Client.Add("com.unity.pipeline");
-            _activeProgressAction = Progress;
-            EditorApplication.update += Progress;
-
-            void Progress()
-            {
-                if (request.IsCompleted)
-                {
-                    EditorApplication.update -= Progress;
-                    _isInstallingPackage = false;
-
-                    if (request.Status == UnityEditor.PackageManager.StatusCode.Success)
-                    {
-                        Debug.Log("[BuildTool] Successfully installed 'com.unity.pipeline'!");
-                        _isApplyingChanges = true;
-                        _busyModuleKey = "cli";
-                        _applyStartTime = EditorApplication.timeSinceStartup;
-                        BuildUI();
-                        ScriptingDefineUtility.SetDefined(ScriptingDefineUtility.CliExperimentalDefine, true);
-                    }
-                    else if (request.Status >= UnityEditor.PackageManager.StatusCode.Failure)
-                    {
-                        var errorMsg = request.Error?.message ?? "Unknown package manager error";
-                        Debug.LogError($"[BuildTool] Failed to install 'com.unity.pipeline': {errorMsg}");
-                        _busyModuleKey = null;
-                        BuildUI();
-                        EditorUtility.DisplayDialog("Package Installation Failed",
-                            $"Failed to install package 'com.unity.pipeline':\n\n{errorMsg}\n\n" +
-                            "Verify your internet connection and Unity Package Manager settings.", "OK");
-                    }
-                }
-            }
         }
 
         private void BuildTrackingCard(VisualElement container, bool isBusy)
@@ -470,13 +430,13 @@ namespace BuildTool.Editor
             var header = new VisualElement();
             header.AddToClassList("wizard-card-header");
 
-            var title = new Label("Git Build Tracking");
+            var title = new Label("Version Control Build Tracking");
             title.AddToClassList("wizard-card-title");
             header.Add(title);
             card.Add(header);
 
             var desc = new Label(
-                "Automatically increments build numbers and records commit metadata on an isolated git "
+                "Automatically increments build numbers and records commit metadata on an isolated "
                 + "tracking branch to synchronize builds across the team.");
             desc.AddToClassList("wizard-card-desc");
             card.Add(desc);
